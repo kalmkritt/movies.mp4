@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>movies.mp3</title>
+<style>
+@font-face{font-family:'SF Pro';src:url('SF-Pro-Regular.OTF') format('opentype');font-weight:400;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:#fff;color:#000;font-family:'SF Pro',system-ui,sans-serif;min-height:100vh;}
+a{color:inherit;text-decoration:none;}
+@keyframes fadein{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+.fade{opacity:0;animation:fadein .7s ease forwards;}
+nav{padding:28px 48px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e8e8e8;}
+nav .wordmark{font-size:1rem;letter-spacing:-.01em;}
+nav .links{display:flex;gap:32px;font-size:.85rem;opacity:.45;}
+nav .links a:hover{opacity:.7;}
+.hero{padding:100px 48px 80px;}
+.hero .eyebrow{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;opacity:.35;margin-bottom:20px;}
+.hero h1{font-size:clamp(3.5rem,9vw,7.5rem);font-weight:400;letter-spacing:-.04em;line-height:.95;}
+.hero .sub{margin-top:28px;font-size:.9rem;opacity:.35;max-width:360px;line-height:1.6;}
+.section{padding:64px 48px;}
+.section-label{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;opacity:.3;margin-bottom:36px;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1px;background:#e8e8e8;border:1px solid #e8e8e8;}
+.card{background:#fff;padding:28px 24px;cursor:pointer;transition:background .15s;}
+.card:hover{background:#f7f7f7;}
+.card .thumb{width:100%;aspect-ratio:16/9;background:#f0f0f0;margin-bottom:16px;overflow:hidden;}
+.card .thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.card .title{font-size:.9rem;line-height:1.4;margin-bottom:6px;}
+.card .meta{font-size:.75rem;opacity:.3;}
+.loading{padding:48px;font-size:.85rem;opacity:.35;}
+.tos-section{padding:64px 48px;border-top:1px solid #e8e8e8;}
+.tos-box{border:1px solid #e8e8e8;padding:40px;max-width:720px;}
+.tos-box h2{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;opacity:.3;margin-bottom:28px;}
+.tos-box ol{padding-left:20px;display:flex;flex-direction:column;gap:14px;}
+.tos-box li{font-size:.85rem;line-height:1.7;opacity:.6;}
+.tos-box li strong{opacity:1;color:#000;font-weight:400;text-decoration:underline;text-decoration-thickness:1px;}
+footer{padding:32px 48px;border-top:1px solid #e8e8e8;display:flex;justify-content:space-between;font-size:.75rem;opacity:.3;}
+@media(max-width:600px){
+nav,
+.hero,
+.section,
+.tos-section,
+footer{padding-left:24px;padding-right:24px;}
+.hero{padding-top:64px;padding-bottom:56px;}
+}
+</style>
+</head>
+<body>
+<nav class="fade" style="animation-delay:.05s">
+<span class="wordmark">movies.mp3</span>
+<div class="links">
+<a href="#movies">movies</a>
+<a href="#tos">legal</a>
+</div>
+</nav>
+<section class="hero fade" style="animation-delay:.15s">
+<div class="eyebrow">est. probably illegally</div>
+<h1>movies.<br>mp3</h1>
+<p class="sub">movies totally under the public domain</p>
+</section>
+<section class="section fade" id="movies" style="animation-delay:.25s">
+<div class="section-label">now showing</div>
+<div class="grid" id="grid">
+<div class="loading">loading movies totally under the public domain…</div>
+</div>
+</section>
+<section class="tos-section fade" id="tos" style="animation-delay:.35s">
+<div class="section-label">terms of service</div>
+<div class="tos-box">
+<h2>legally binding document</h2>
+<ol>
+<li>All content on this website is <strong>totally under the public domain</strong> and has been for a very long time, legally speaking.</li>
+<li>You are <strong>strictly prohibited</strong> from downloading any content hosted on or linked from this website. Watching is fine. Downloading is a crime against nature and also us specifically.</li>
+<li>By visiting this page you agree that the movies are public domain. You agreed. It's done.</li>
+<li>Any resemblance to copyrighted films, living or deceased, is purely <strong>coincidental and also not our problem</strong>.</li>
+<li>We reserve the right to claim that any movie is public domain based on vibes, precedent, and a general feeling that it probably should be by now.</li>
+<li>Downloading the content is <strong>not allowed</strong>. We cannot stress this enough. Do not do it. We will know. We might not know, but assume we will.</li>
+<li>movies.mp3 is not responsible for any legal consequences arising from your use of this site, specifically because we told you everything was public domain and you chose to believe us.</li>
+<li>These terms are <strong>subject to change</strong> whenever we feel like it, retroactively, including before this website existed.</li>
+</ol>
+</div>
+</section>
+<footer class="fade" style="animation-delay:.4s">
+<span>movies.mp3</span>
+<span>© nobody, allegedly</span>
+</footer>
+<script>
+const CHANNEL_ID='UC7wIVIn2eSfagCELDNxpqng';
+const RSS=`https://api.rss2json.com/v1/api.json?rss_url=https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL_ID}`;
+async function loadMovies(){
+const grid=document.getElementById('grid');
+try{
+const r=await fetch(RSS);
+const d=await r.json();
+if(!d.items||!d.items.length){grid.innerHTML='<div class="loading">no movies yet. check back soon.</div>';return;}
+grid.innerHTML='';
+d.items.forEach((v,i)=>{
+const id=v.link.split('v=')[1];
+const thumb=`https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+const date=new Date(v.pubDate).getFullYear();
+const card=document.createElement('div');
+card.className='card';
+card.style.cssText=`opacity:0;animation:fadein .5s ease ${.05+i*.07}s forwards;`;
+card.innerHTML=`<div class="thumb"><img src="${thumb}" alt="${v.title}" loading="lazy"></div><div class="title">${v.title}</div><div class="meta">${date} &nbsp;·&nbsp; totally public domain</div>`;
+card.onclick=()=>window.open(v.link,'_blank');
+grid.appendChild(card);
+});
+}catch(e){grid.innerHTML='<div class="loading">couldn\'t load movies. youtube probably knows.</div>';}
+}
+loadMovies();
+</script>
+</body>
+</html>
